@@ -1,4 +1,3 @@
-```markdown
 # Sistema IoT de Pesaje en Tiempo Real (ESP32 + Flask + SQLite + MATLAB)
 
 Proyecto de internet de las cosas en el que se configuraron 2 celdas de carga para poder medir el peso
