@@ -5,9 +5,9 @@
 #include "HX711.h"
 
 // --- CREDENCIALES DE WI-FI (WPA2-ENTERPRISE) ---
-const char* ssid = "Tec";
-#define EAP_USERNAME "A01563108"
-#define EAP_PASSWORD "T0._M13neMy5"
+const char* ssid = "";
+#define EAP_USERNAME ""
+#define EAP_PASSWORD ""
 
 // --- URL PÚBLICA DE TU CODESPACE ---
 const char* serverUrl = "https://TU-URL-DE-CODESPACES-5003.app.github.dev/lecturas";
