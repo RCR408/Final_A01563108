@@ -1,32 +1,16 @@
 ```markdown
 # Sistema IoT de Pesaje en Tiempo Real (ESP32 + Flask + SQLite + MATLAB)
 
-Proyecto de Internet de las Cosas (IoT) que captura lecturas de peso mediante una celda de carga con módulo HX711 y un ESP32 conectado a red WPA2-Enterprise (`Tec`), envía los datos vía HTTPS POST hacia una API REST en Flask alojada en GitHub Codespaces con persistencia en SQLite (`bascula.db`), y visualiza los datos e indicadores estadísticos en tiempo real desde MATLAB.
+Proyecto de internet de las cosas en el que se configuraron 2 celdas de carga para poder medir el peso
+ejercido a un adoquin de fibra de sotol, donde los datos son mandados a una base de datos de SQLite mediante el puerto 5003
 
----
-
-## Arquitectura del Sistema
-
-```text
-[Celda de Carga + HX711]
-       │ (Señal digital DT/SCK)
-       ▼
-    [ESP32 / Red WPA2-Enterprise "Tec"] ──(HTTPS POST JSON)──► [API Flask en Codespaces :5003] ──► [SQLite: bascula.db]
-                                                                               │
-                                                                    (HTTPS GET JSON)
-                                                                               ▼
-                                                              [Cliente MATLAB en Tiempo Real]
-
-```
-
----
 
 ## Archivos del Proyecto
 
-* **`api.py`**: Servidor REST en Flask (`puerto 5003`) con CORS habilitado. Crea automáticamente `bascula.db` con la tabla `lecturas` (`id`, `peso`, `timestamp`), imprime cada registro recibido en consola y expone rutas CRUD y estadísticas.
+* **`api.py`**: Servidor REST en Flask (`puerto 5003`). Crea automáticamente `bascula.db` con la tabla `lecturas` (`id`, `peso`, `timestamp`), imprime cada registro recibido en consola.
 * **`bascula.db`**: Base de datos SQLite generada por `api.py` con el historial de mediciones y marca de tiempo UTC.
-* **`esp32_bascula.ino`**: Firmware del ESP32. Conecta a la red institucional (`Tec`) con `esp_eap_client.h` (`ssid`, `EAP_USERNAME`, `EAP_PASSWORD`), tara la celda al iniciar, promedia lecturas (`get_units(5)`), filtra valores menores a `0.02` en magnitud y envía `{"peso": ...}` cada 2 segundos vía `WiFiClientSecure` y `HTTPClient`.
-* **`calibracion_hx711.ino`**: Sketch auxiliar para ajustar `factor_calibracion` en vivo desde el Monitor Serie (`+`, `++`, `-`, `--`, `t`).
+* **`esp32_bascula.ino`**: Firmware del ESP32. Se conecta a una red internet y mediante este manda al servidor los datos registrados por las celdas de carga cada 2 segundos, tambien se encarga de tarar los datos y calibrarlos.
+* **`calibracion_hx711.ino`**: codigo para poder sacar el factor de calibracion para los sensores de carga.
 * **`monitor_tiempo_real.m`**: Script en MATLAB que consulta `/lecturas`, `/promedio`, `/maximo` y `/minimo` con `webread()`, actualiza una gráfica con `animatedline` cada 2 segundos y muestra los tres indicadores en el título.
 
 ---
@@ -41,7 +25,7 @@ Proyecto de Internet de las Cosas (IoT) que captura lecturas de peso mediante un
 
 ### 2. Levantar el Backend en GitHub Codespaces
 
-1. Instala dependencias si hace falta:
+1. Instala librerias:
 ```bash
 pip install flask flask-cors
 
@@ -61,12 +45,11 @@ python api.py
 
 1. En `esp32_bascula.ino`, configura `ssid`, `EAP_USERNAME`, `EAP_PASSWORD`, `factor_calibracion` y `serverUrl` (`https://<tu-codespace>-5003.app.github.dev/lecturas`).
 2. Compila y carga el sketch al ESP32.
-3. Confirma `POST OK (201)` en el Monitor Serie y el guardado en la consola de `api.py`.
 
 ### 4. Graficar en Tiempo Real en MATLAB
 
-1. Abre `monitor_tiempo_real.m` y asigna la URL base del Codespace (sin `/lecturas`) en `baseUrl`.
-2. Ejecuta el script. Cierra la ventana de la gráfica para detener el bucle.
+1. Abre `monitor_tiempo_real.m` y asigna la URL del Codespace (sin `/lecturas` como con el `esp32_bascula.ino`) en `baseUrl`.
+2. Ejecuta el script. 
 
 ---
 
