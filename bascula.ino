@@ -6,8 +6,8 @@
 
 // --- CREDENCIALES DE WI-FI (WPA2-ENTERPRISE) ---
 const char* ssid = "";
-#define EAP_USERNAME ""
-#define EAP_PASSWORD ""
+#define EAP_USERNAME "";
+#define EAP_PASSWORD "";
 
 // --- URL PÚBLICA DE TU CODESPACE ---
 const char* serverUrl = "https://TU-URL-DE-CODESPACES-5003.app.github.dev/lecturas";
@@ -26,15 +26,17 @@ void conectarWiFi() {
 
   Serial.printf("\nConectando a red WPA2-Enterprise: %s\n", ssid);
 
-  WiFi.persistent(false);
-  WiFi.mode(WIFI_STA);
   WiFi.disconnect(true);
-  delay(100);
+  WiFi.mode(WIFI_STA);
 
-  // Configuración de credenciales institucionales para el Tec
+  // Configurar credenciales EAP (PEAP / MSCHAPv2)
   esp_eap_client_set_identity((uint8_t*)EAP_USERNAME, strlen(EAP_USERNAME));
   esp_eap_client_set_username((uint8_t*)EAP_USERNAME, strlen(EAP_USERNAME));
   esp_eap_client_set_password((uint8_t*)EAP_PASSWORD, strlen(EAP_PASSWORD));
+
+  // Habilitar el modo Enterprise en ESP32 Core v3.x
+  esp_wifi_sta_enterprise_enable();
+
   WiFi.begin(ssid);
 
   int intentos = 0;
